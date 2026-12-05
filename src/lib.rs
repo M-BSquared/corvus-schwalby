@@ -186,7 +186,7 @@ impl Plugin for Schwalby {
             name: "Schwalby",
             icon: "bird",
             description: "One-press buttons that start programs on this computer or over SSH",
-            version: "2.0.0",
+            version: "2.1.0",
             order: 30,
             can_tab: true,
         }
