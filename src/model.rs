@@ -949,4 +949,16 @@ mod tests {
             assert_eq!(describe_button(&b), c["out"], "{}", c["in"]);
         }
     }
+
+    #[test]
+    fn the_shelf_holds_thirty_two_buttons() {
+        assert_eq!(MAX_BUTTONS, 32);
+        let many: Vec<Value> = (0..(MAX_BUTTONS + 8))
+            .map(|i| serde_json::json!({"id": format!("b{i}"), "command": format!("c{i}")}))
+            .collect();
+        assert_eq!(
+            normalize_buttons(&serde_json::json!({"buttons": many})).len(),
+            MAX_BUTTONS
+        );
+    }
 }
