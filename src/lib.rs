@@ -502,6 +502,30 @@ impl Schwalby {
         });
     }
 
+    /// How many buttons have a session that is up and not already closing.
+    pub(crate) fn running(&self) -> usize {
+        self.buttons
+            .iter()
+            .filter(|b| {
+                let s = session_name(&b.id);
+                self.live.contains(&s) && !self.closing(&s)
+            })
+            .count()
+    }
+
+    /// The stop all button: the stop of every running button.
+    pub(crate) fn stop_all(&mut self, h: &mut Host) {
+        let running: Vec<Button> = self
+            .buttons
+            .iter()
+            .filter(|b| self.live.contains(&session_name(&b.id)))
+            .cloned()
+            .collect();
+        for b in running {
+            self.stop(&b, h);
+        }
+    }
+
     /// Closes a button's session (a deleted button's, or one that moved).
     pub(crate) fn close_session(&mut self, b: &Button, h: &mut Host) {
         let session = session_name(&b.id);
@@ -1031,5 +1055,20 @@ mod tests {
         }
         assert_eq!(manifest["order"], i.order);
         assert_eq!(manifest["can_tab"], i.can_tab);
+    }
+
+    #[test]
+    fn stop_all_counts_only_buttons_with_a_live_session() {
+        let (a, b) = (Button::blank(None, ""), Button::blank(None, ""));
+        let mut p = Schwalby {
+            buttons: vec![a.clone(), b.clone()],
+            ..Default::default()
+        };
+        assert_eq!(p.running(), 0);
+        p.live.insert(session_name(&a.id));
+        p.live.insert("schwalby/not-a-button".into());
+        assert_eq!(p.running(), 1);
+        p.live.insert(session_name(&b.id));
+        assert_eq!(p.running(), 2);
     }
 }

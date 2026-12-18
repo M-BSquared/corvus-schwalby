@@ -110,6 +110,7 @@
     "Shutdown sent": "Arrêt envoyé",
     "SSH connection": "Connexion SSH",
     "Start mission": "Démarrer la mission",
+    "Stop every running program with Ctrl-C and close their terminals": "Arrêter tous les programmes en cours avec Ctrl-C et fermer leurs terminaux",
     "Stop it with Ctrl-C and start it again": "L'arrêter avec Ctrl-C et le relancer",
     "Stop the program with Ctrl-C and close its terminal": "Arrêter le programme avec Ctrl-C et fermer son terminal",
     "Stop the program with Ctrl-C and close its terminal connection": "Arrêter le programme avec Ctrl-C et fermer sa connexion de terminal",

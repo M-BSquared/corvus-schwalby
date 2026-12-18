@@ -304,6 +304,7 @@ fn shelf(p: &mut Schwalby, ui: &mut egui::Ui, f: &mut Form, h: &mut Host) {
     let mut act: Option<(usize, Hit)> = None;
     let mut add = false;
     let mut toggle = false;
+    let mut stop_all = false;
     let mut order_commit: Option<(String, usize)> = None;
     let vh = ui.ctx().content_rect().height();
     if p.buttons.is_empty() {
@@ -408,7 +409,9 @@ fn shelf(p: &mut Schwalby, ui: &mut egui::Ui, f: &mut Form, h: &mut Host) {
         }
         let has = !p.buttons.is_empty();
         let toggle_w = if has { 38.0 } else { 0.0 };
-        let add_w = f.w - if has { toggle_w + 8.0 } else { 0.0 };
+        let running = p.running();
+        let stop_w = if running > 0 { 38.0 } else { 0.0 };
+        let add_w = f.w - if has { toggle_w + 8.0 } else { 0.0 } - if running > 0 { stop_w + 8.0 } else { 0.0 };
         let b = kit::Button::new("Add button", Variant::Secondary)
             .icon("plus")
             .enabled(p.buttons.len() < MAX_BUTTONS);
@@ -418,6 +421,18 @@ fn shelf(p: &mut Schwalby, ui: &mut egui::Ui, f: &mut Form, h: &mut Host) {
             "schw-add",
         ) {
             add = true;
+        }
+        if running > 0 {
+            let x = f.x + f.w - toggle_w - if has { 8.0 } else { 0.0 } - stop_w;
+            let r = Rect::from_min_size(Pos2::new(x, f.y), Vec2::new(stop_w, bar_h));
+            let title = "Stop every running program with Ctrl-C and close their terminals";
+            if kit::Button::new("", Variant::Secondary)
+                .icon("square")
+                .title(title)
+                .show(ui, r, "schw-stop-all")
+            {
+                stop_all = true;
+            }
         }
         if has {
             let r = Rect::from_min_size(Pos2::new(f.x + f.w - toggle_w, f.y), Vec2::new(toggle_w, bar_h));
@@ -457,6 +472,9 @@ fn shelf(p: &mut Schwalby, ui: &mut egui::Ui, f: &mut Form, h: &mut Host) {
     }
     if let Some((id, slot)) = order_commit {
         p.commit_order(&id, slot, h);
+    }
+    if stop_all {
+        p.stop_all(h);
     }
     if add {
         let draft = Button::blank(p.buttons.last(), &p.first_connection());
